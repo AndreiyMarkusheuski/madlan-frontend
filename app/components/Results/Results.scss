@@ -1,0 +1,130 @@
+.results {
+    margin: 48px 0;
+  
+    > p {
+      color: #63796d;
+    }
+  
+    &__step {
+      color: #356348;
+      font-size: 13px;
+      font-weight: 700;
+    }
+  
+    &__grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+  
+      @media (max-width: 800px) {
+        grid-template-columns: 1fr;
+      }
+    }
+  
+    &__card {
+      background: white;
+      border: 1px solid #e1ebe4;
+      border-radius: 18px;
+      padding: 22px;
+      min-width: 0;
+  
+      dl {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+      }
+  
+      dt {
+        color: #50675a;
+        font-size: 12px;
+      }
+  
+      dd {
+        margin: 5px 0 0;
+        font-weight: 700;
+      }
+  
+      details {
+        border-top: 1px solid #e5eee7;
+        padding-top: 15px;
+  
+        p {
+          font-size: 14px;
+        }
+      }
+  
+      summary {
+        color: #2f7150;
+        font-weight: 700;
+        min-height: 44px;
+      }
+  
+      &--recommended {
+        border: 2px solid #78ad63;
+        background: #f7fcf4;
+      }
+  
+      &--compact {
+        grid-column: 1 / -1;
+        padding: 14px 20px;
+  
+        h3 {
+          margin: 8px 0;
+        }
+  
+        p {
+          margin: 8px 0;
+        }
+  
+        details {
+          padding-top: 6px;
+        }
+      }
+    }
+  
+    &__card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+  
+      span {
+        border-radius: 99px;
+        padding: 6px 10px;
+        color: #356a49;
+        background: #eaf5e5;
+        font-weight: 700;
+      }
+    }
+  
+    &__empty {
+      padding: 24px;
+      border: 1px dashed #cbdacf;
+      border-radius: 12px;
+    }
+  
+    &__pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+  
+      button {
+        min-height: 44px;
+        border: 1px solid #cddbd1;
+        border-radius: 9px;
+        padding: 8px 14px;
+        background: white;
+        color: #174e38;
+  
+        &:disabled {
+          opacity: 0.5;
+          cursor: default;
+        }
+      }
+    }
+  }

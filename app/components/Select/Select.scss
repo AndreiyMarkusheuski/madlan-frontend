@@ -1,0 +1,20 @@
+@use '../../styles/mixins' as *;
+
+.select {
+  @include field-label;
+
+  &__field {
+    @include field;
+
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23355447' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 14px center;
+    padding-inline-end: 40px;
+
+    &:dir(ltr) {
+      background-position: right 14px center;
+    }
+  }
+}

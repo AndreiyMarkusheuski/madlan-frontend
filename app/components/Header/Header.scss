@@ -1,0 +1,38 @@
+.header {
+    background: white;
+    border-bottom: 1px solid #e6ece8;
+  
+    &__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1200px;
+      height: 74px;
+      margin: auto;
+      padding: 0 32px;
+  
+      @media (max-width: 600px) {
+        height: 66px;
+        padding: 0 20px;
+      }
+    }
+  
+    &__brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #143e33;
+      font-size: 24px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+  
+    &__brand-icon {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #c4ee76;
+    }
+  }

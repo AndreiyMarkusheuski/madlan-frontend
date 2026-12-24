@@ -9,7 +9,7 @@ COPY --chown=node:node . .
 RUN chown node:node /app
 USER node
 EXPOSE 3000
-CMD ["npm", "run", "dev"]
+CMD ["./node_modules/.bin/next", "dev", "--hostname", "0.0.0.0", "--port", "3000"]
 
 FROM dependencies AS build
 WORKDIR /app

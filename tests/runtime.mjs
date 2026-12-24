@@ -23,7 +23,7 @@ try {
   const html = await response.text();
   assert.match(html, /<html[^>]*lang="he"[^>]*dir="rtl"/);
   assert.match(html, /<meta name="robots" content="[^"]*noindex/);
-  assert.match(html, /<header\b[^>]*>.*<\/header>.*<main\b[^>]*>.*חיפוש נכסים.*בקרוב.*<\/main>.*<footer\b/s);
+  assert.match(html, /<header\b[^>]*>.*<\/header>.*<main\b[^>]*>.*חיפוש נכסים.*נתוני הדגמה.*<\/main>.*<footer\b/s);
   const path = '/api/health?probe=1';
   const proxy = await fetch(base + path, { signal: AbortSignal.timeout(5000) });
   assert.equal(proxy.status, 503);

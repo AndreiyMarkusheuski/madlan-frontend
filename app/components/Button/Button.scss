@@ -1,0 +1,143 @@
+@use '../../styles/mixins' as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  box-sizing: border-box;
+  min-height: var(--h-field);
+  padding: 10px 24px;
+
+  border: 1px solid transparent;
+  border-radius: var(--r-field);
+
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--t),
+    border-color var(--t),
+    color var(--t),
+    box-shadow var(--t),
+    opacity var(--t);
+
+  &:focus-visible {
+    @include focus;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    background-color: var(--c-primary);
+    border-color: var(--c-primary);
+    color: var(--c-bg);
+
+    &:hover:not(:disabled) {
+      background-color: var(--c-primary-hover);
+      border-color: var(--c-primary-hover);
+    }
+
+    &:active:not(:disabled) {
+      background-color: var(--c-primary-hover);
+    }
+  }
+
+  &--secondary {
+    background-color: transparent;
+    border-color: var(--c-primary);
+    color: var(--c-primary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--c-primary-soft);
+    }
+
+    &:active:not(:disabled) {
+      background-color: var(--c-chip-hover);
+    }
+  }
+
+  &--ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--c-primary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--c-primary-soft);
+    }
+
+    &:active:not(:disabled) {
+      background-color: var(--c-chip-hover);
+    }
+  }
+
+  &--chip {
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px;
+
+    background-color: var(--c-chip);
+    border-color: transparent;
+    border-radius: 8px;
+
+    color: var(--c-text);
+    font-size: 15px;
+    font-weight: 500;
+
+    &:hover:not(:disabled) {
+      background-color: var(--c-chip-hover);
+    }
+
+    &.button--active {
+      background-color: var(--c-primary-soft);
+      border-color: var(--c-primary-2);
+      color: var(--c-primary);
+      font-weight: 600;
+
+      &:hover:not(:disabled) {
+        background-color: var(--c-primary-soft);
+      }
+    }
+  }
+
+  &--loading {
+    cursor: progress;
+  }
+
+  &__spinner {
+    flex-shrink: 0;
+
+    width: 16px;
+    height: 16px;
+
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+
+    animation: button-spin 700ms linear infinite;
+  }
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+
+    &__spinner {
+      animation: none;
+    }
+  }
+}
