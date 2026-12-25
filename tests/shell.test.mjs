@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 test('Hebrew RTL shell provides an honest starting state', async () => {
   const layout = await readFile('app/layout.tsx', 'utf8');
-  const ui = (await Promise.all(['Recommendations', 'Filters'].map((name) => readFile(`app/components/${name}.tsx`, 'utf8')))).join(' ');
+  const ui = (await Promise.all(['Recommendations/Recommendations', 'Filters/Filters'].map((name) => readFile(`app/components/${name}.tsx`, 'utf8')))).join(' ');
   assert.match(layout, /lang="he"\s+dir="rtl"/);
   assert.match(ui, /חיפוש נכסים/);
   assert.match(ui, /נתוני הדגמה בלבד/);
