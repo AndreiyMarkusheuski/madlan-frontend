@@ -1,17 +1,22 @@
-import type { RoomOption } from '@/components/RoomsFilter/RoomsFilter.types';
+import type {
+  RoomOption,
+} from '@/components/RoomsFilter/RoomsFilter.types';
 
-export type FiltersForm = {
+import type {
+  PropertyType,
+} from '@/components/PropertyTypesFilter/PropertyTypesFilter.types';
+
+export interface FiltersForm {
   city: string;
-  type: string;
-  wishes: string;
+  propertyTypes: PropertyType[];
   rooms: RoomOption[];
-  roomsSeparate: boolean;
   minPrice: string;
   maxPrice: string;
   minArea: string;
   maxArea: string;
-};
+  wishes: string;
+}
 
-export type FiltersProps = {
+export interface FiltersProps {
   onSearch: (filters: FiltersForm) => void;
-};
+}

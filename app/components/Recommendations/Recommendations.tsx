@@ -1,51 +1,65 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { Header } from '@/components/Header/Header';
 import { Footer } from '@/components/Footer/Footer';
 import { Filters } from '@/components/Filters/Filters';
 import { Results } from '@/components/Results/Results';
 
-import { DEFAULT_FILTERS } from '@/components/Filters/Filters.constants';
-import type { FiltersForm } from '@/components/Filters/Filters.types';
+import {
+  TopRecommendations,
+} from '@/components/TopRecommendations/TopRecommendations';
 
-import { getListings } from '@/services/listings.service';
-import type { ListingsResponse } from '@/types/listings.types';
+import {
+  DEFAULT_FILTERS,
+} from '@/components/Filters/Filters.constants';
+
+import type {
+  FiltersForm,
+} from '@/components/Filters/Filters.types';
+
+import {
+  useGetListingsQuery,
+  useGetRecommendationsQuery,
+} from '@/services/listings.api';
+
+import {
+  toListingResultsRequest,
+  toListingRecommendationsRequest,
+} from '@/helpers/search-filters';
+
+import { API_CONFIG } from '@/config/api.config';
 
 import './Recommendations.scss';
 
-type SearchStatus = 'idle' | 'loading' | 'success' | 'error';
-
 export default function Recommendations() {
-  const [response, setResponse] = useState<ListingsResponse | null>(null);
-  const [activeFilters, setActiveFilters] = useState<FiltersForm>(DEFAULT_FILTERS);
-  const [status, setStatus] = useState<SearchStatus>('idle');
+  const [activeFilters, setActiveFilters] =
+    useState<FiltersForm>(DEFAULT_FILTERS);
 
-  const requestId = useRef(0);
+  const [page, setPage] = useState(1);
 
-  const search = async (filters: FiltersForm, page = 1) => {
-    const currentRequestId = ++requestId.current;
+  const {
+    currentData: listings,
+    isFetching: listingsLoading,
+    isError: listingsError,
+    refetch: refetchListings,
+  } = useGetListingsQuery(
+    toListingResultsRequest(activeFilters, page),
+  );
 
-    setStatus('loading');
+  const {
+    currentData: recommendations,
+    isFetching: recommendationsLoading,
+    isError: recommendationsError,
+    refetch: refetchRecommendations,
+  } = useGetRecommendationsQuery(
+    toListingRecommendationsRequest(activeFilters),
+  );
 
-    try {
-      const result = await getListings(filters, page);
-
-      if (currentRequestId !== requestId.current) return;
-
-      setActiveFilters(filters);
-      setResponse(result);
-      setStatus('success');
-    } catch {
-      if (currentRequestId !== requestId.current) return;
-
-      setStatus('error');
-    }
-  };
-
-  const changePage = (page: number) => {
-    search(activeFilters, page);
+  const search = (filters: FiltersForm) => {
+    setActiveFilters(filters);
+    setPage(1);
   };
 
   return (
@@ -59,22 +73,42 @@ export default function Recommendations() {
 
         <h1>מוצאים כיוון להשקעה</h1>
 
-        <p>מסננים ובוחנים אפשרויות לפי מה שחשוב לכם.</p>
+        <p>
+          מסננים ובוחנים אפשרויות לפי מה שחשוב לכם.
+        </p>
 
         <aside className="recommendations__notice">
-          <strong>נתוני הדגמה בלבד</strong> · המודעות וההמלצות
-          הן דוגמאות סינתטיות לבדיקת הממשק. הן אינן נכסים
-          זמינים או עסקאות אמיתיות.
+          <strong>נתוני הדגמה בלבד</strong>
+          {' · '}
+          המודעות הן דוגמאות סינתטיות.
+          הן אינן נכסים זמינים לרכישה.
+          הנתונים אינם מהווים ייעוץ השקעות.
         </aside>
 
         <Filters onSearch={search} />
 
+        <TopRecommendations
+          data={recommendations}
+          loading={recommendationsLoading}
+          error={recommendationsError}
+          onRetry={() => {
+            void refetchRecommendations();
+          }}
+        />
+
         <Results
-          response={response}
-          city={activeFilters.city}
-          loading={status === 'loading'}
-          error={status === 'error'}
-          onPageChange={changePage}
+          listings={listings?.listings ?? []}
+          total={listings?.matchingCount ?? 0}
+          page={listings?.page ?? page}
+          pageSize={
+            listings?.pageSize ?? API_CONFIG.pageSize
+          }
+          loading={listingsLoading}
+          error={listingsError}
+          onPageChange={setPage}
+          onRetry={() => {
+            void refetchListings();
+          }}
         />
       </main>
 

@@ -1,138 +1,135 @@
-import type { ListingsResponse } from '../../types/listings.types';
+import {
+  ListingCard,
+} from '@/components/ListingCard/ListingCard';
+
+import {
+  Button,
+} from '@/components/Button/Button';
+
+import type {
+  ResultsProps,
+} from './Results.types';
+
+import {
+  SKELETON_ITEMS,
+} from './Results.constants';
+
 import './Results.scss';
 
-type Props = {
-  response: ListingsResponse | null;
-  city: string;
-  loading?: boolean;
-  error?: boolean;
-  onPageChange: (page: number) => void;
-};
-
 export function Results({
-  response,
-  city,
+  listings,
+  total,
+  page,
+  pageSize,
   loading = false,
   error = false,
   onPageChange,
-}: Props) {
-  const pages = response
-    ? Math.ceil(response.total / response.pageSize)
-    : 0;
+  onRetry,
+}: ResultsProps) {
+  const pages = Math.ceil(total / pageSize);
 
-  const ready = !loading && !error && response !== null;
+  const ready = !loading && !error;
+
+  const hasResults = listings.length > 0;
 
   return (
-    <section className="results" aria-labelledby="results-title">
-      <span className="results__step">02 / תוצאות</span>
+    <section
+      className="results"
+      aria-labelledby="results-title"
+      aria-busy={loading}
+    >
+      <header className="results__header">
+        <span className="results__step">
+          03 / תוצאות
+        </span>
 
-      <h2 id="results-title">נכסים לדוגמה</h2>
+        <h2 id="results-title">
+          תוצאות החיפוש
+        </h2>
 
-      {response && (
-        <p aria-live="polite">
-          {response.total} תוצאות בסינון הנוכחי · {city}
-        </p>
-      )}
+        {ready && (
+          <p
+            className="results__count"
+            aria-live="polite"
+          >
+            נמצאו {total.toLocaleString('he-IL')} נכסים
+          </p>
+        )}
+      </header>
 
       {loading && (
-        <p role="status">טוען תוצאות...</p>
+        <>
+          <p
+            role="status"
+            className="results__status"
+          >
+            טוען תוצאות...
+          </p>
+
+          <div
+            className="results__grid"
+            aria-hidden="true"
+          >
+            {SKELETON_ITEMS.map(index => (
+              <div
+                key={index}
+                className="results__skeleton"
+              >
+                <div className="results__skeleton-header">
+                  <div className="results__skeleton-line results__skeleton-line--title" />
+
+                  <div className="results__skeleton-line results__skeleton-line--price" />
+                </div>
+
+                <div className="results__skeleton-line results__skeleton-line--short" />
+
+                <div className="results__skeleton-block" />
+
+                <div className="results__skeleton-line" />
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       {!loading && error && (
-        <p role="alert">לא ניתן לטעון תוצאות. נסו שוב.</p>
-      )}
+        <div
+          className="results__message"
+          role="alert"
+        >
+          <p>
+            לא ניתן לטעון תוצאות כרגע.
+            אנא נסו שוב.
+          </p>
 
-      {ready && !response.recommendationsAvailable && (
-        <p role="status">
-          אין המלצות זמינות לסינון הזה בדוגמה.
-          הנכסים המוצגים אינם מדורגים.
-        </p>
-      )}
-
-      {ready && response.total === 0 && (
-        <p className="results__empty">
-          לא נמצאו דוגמאות לסינון הזה.
-          אפשר לשנות את הסינון ולחפש שוב.
-        </p>
-      )}
-
-      {ready && response.total > 0 && (
-        <div className="results__grid">
-          {response.items.map(item => (
-            <article
-              key={item.id}
-              className={`results__card ${
-                item.recommendation
-                  ? 'results__card--recommended'
-                  : 'results__card--compact'
-              }`}
+          {onRetry && (
+            <Button
+              variant="secondary"
+              onClick={onRetry}
             >
-              <div className="results__card-top">
-                <span>
-                  {item.recommendation
-                    ? `המלצה ${item.recommendation.rank}`
-                    : 'מודעת הדגמה'}
-                </span>
+              נסו שוב
+            </Button>
+          )}
+        </div>
+      )}
 
-                <bdi>{item.id}</bdi>
-              </div>
+      {ready && !hasResults && (
+        <div className="results__message">
+          <strong>לא נמצאו נכסים מתאימים</strong>
 
-              <h3>דירה לדוגמה ב{item.city}</h3>
+          <p>
+            אפשר לשנות את הסינון ולחפש שוב.
+          </p>
+        </div>
+      )}
 
-              {item.recommendation ? (
-                <dl>
-                  <div>
-                    <dt>מחיר מבוקש</dt>
-                    <dd>
-                      <bdi>
-                        ₪{item.priceNis.toLocaleString('en-US')}
-                      </bdi>
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt>חדרים</dt>
-                    <dd>
-                      <bdi>{item.rooms}</bdi>
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt>שטח</dt>
-                    <dd>
-                      <bdi>{item.areaSqm}</bdi> מ״ר
-                    </dd>
-                  </div>
-                </dl>
-              ) : (
-                <>
-                  <p>
-                    <bdi>
-                      ₪{item.priceNis.toLocaleString('en-US')}
-                    </bdi>
-                    {' · '}
-                    <bdi>{item.rooms}</bdi> חדרים
-                  </p>
-
-                  <details>
-                    <summary>פרטי הנכס</summary>
-                    <p>
-                      שטח: <bdi>{item.areaSqm}</bdi> מ״ר
-                    </p>
-                  </details>
-                </>
-              )}
-
-              {item.recommendation && (
-                <details>
-                  <summary>למה ההמלצה?</summary>
-                  <p>
-                    {item.recommendation.reason ||
-                      'לא סופקה סיבה להמלצה.'}
-                  </p>
-                </details>
-              )}
-            </article>
+      {ready && hasResults && (
+        <div className="results__grid">
+          {listings.map(listing => (
+            <ListingCard
+              key={listing.listingId}
+              listing={listing}
+            />
           ))}
         </div>
       )}
@@ -142,27 +139,28 @@ export function Results({
           className="results__pagination"
           aria-label="עמודי תוצאות"
         >
-          <button
-            type="button"
-            disabled={response.page === 1}
-            onClick={() => onPageChange(response.page - 1)}
+          <Button
+            variant="secondary"
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
           >
-            → הקודם
-          </button>
+            הקודם
+          </Button>
 
-          <span>
-            עמוד <bdi>{response.page}</bdi>
-            {' מתוך '}
-            <bdi>{pages}</bdi>
+          <span
+            className="results__page"
+            aria-live="polite"
+          >
+            עמוד {page} מתוך {pages}
           </span>
 
-          <button
-            type="button"
-            disabled={response.page >= pages}
-            onClick={() => onPageChange(response.page + 1)}
+          <Button
+            variant="secondary"
+            disabled={page >= pages}
+            onClick={() => onPageChange(page + 1)}
           >
-            הבא ←
-          </button>
+            הבא
+          </Button>
         </nav>
       )}
     </section>

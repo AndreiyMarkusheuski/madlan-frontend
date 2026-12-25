@@ -1,18 +1,14 @@
 import type { FiltersForm } from './Filters.types';
 
 export const DEFAULT_FILTERS: FiltersForm = {
-  city: 'חולון',
-  type: 'דירה',
-  wishes: '',
-  rooms: ['2', '2.5', '3'],
-  roomsSeparate: false,
+  city: '',
+  propertyTypes: [],
+  rooms: [],
   minPrice: '',
-  maxPrice: '2500000',
+  maxPrice: '',
   minArea: '',
   maxArea: '',
+  wishes: '',
 };
 
-export const PROPERTY_TYPES = [
-  { value: 'דירה', label: 'דירה' },
-  { value: 'בית', label: 'בית' },
-];
+export const SCROLL_THRESHOLD = 24;
