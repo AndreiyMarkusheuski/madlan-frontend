@@ -16,7 +16,7 @@ export async function getListings(
     return (
       item.city === filters.city &&
       item.type === filters.type &&
-      filters.rooms.includes(String(item.rooms)) &&
+      filters.rooms.some(room => room === String(item.rooms)) &&
       (!filters.minPrice || item.priceNis >= Number(filters.minPrice)) &&
       (!filters.maxPrice || item.priceNis <= Number(filters.maxPrice)) &&
       (!filters.minArea || item.areaSqm >= Number(filters.minArea)) &&
