@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
 
-import { fixtures } from '../app/components/demo-fixtures.mjs';
-
 function loadTypeScriptModule(path, imports = {}) {
   return readFile(path, 'utf8').then(source => {
     const output = ts.transpileModule(source, {
@@ -13,73 +11,310 @@ function loadTypeScriptModule(path, imports = {}) {
         target: ts.ScriptTarget.ES2022,
       },
     }).outputText;
+
     const loaded = { exports: {} };
+
     const require = specifier => {
-      if (Object.hasOwn(imports, specifier)) return imports[specifier];
-      throw new Error(`Unexpected import in ${path}: ${specifier}`);
+      if (Object.hasOwn(imports, specifier)) {
+        return imports[specifier];
+      }
+
+      throw new Error(
+        `Unexpected import in ${path}: ${specifier}`,
+      );
     };
-    new Function('exports', 'require', 'module', output)(loaded.exports, require, loaded);
+
+    new Function(
+      'exports',
+      'require',
+      'module',
+      output,
+    )(loaded.exports, require, loaded);
+
     return loaded.exports;
   });
 }
 
-const servicePromise = loadTypeScriptModule('app/services/listings.service.ts', {
-  '@/mocks/listings.mock': { MOCK_LISTINGS: fixtures },
-});
-const validationPromise = loadTypeScriptModule('app/components/Filters/Filters.utils.ts');
+const configPromise = loadTypeScriptModule(
+  'app/config/api.config.ts',
+);
+
+const filtersPromise = configPromise.then(config =>
+  loadTypeScriptModule(
+    'app/helpers/search-filters.ts',
+    {
+      '@/config/api.config': config,
+    },
+  ),
+);
+
+const validationPromise = loadTypeScriptModule(
+  'app/components/Filters/Filters.utils.ts',
+);
 
 const defaultFilters = {
-  city: 'חולון',
-  type: 'דירה',
-  wishes: '',
-  rooms: ['2', '2.5', '3'],
-  roomsSeparate: false,
+  city: '',
+  propertyTypes: [],
+  rooms: [],
   minPrice: '',
-  maxPrice: '2500000',
+  maxPrice: '',
   minArea: '',
   maxArea: '',
+  wishes: '',
 };
 
-test('response pages preserve recommendation order and return unique listings', async () => {
-  const { getListings } = await servicePromise;
-  const [first, second] = await Promise.all([
-    getListings(defaultFilters),
-    getListings(defaultFilters, 2),
-  ]);
-  assert.equal(first.total, 12);
-  assert.deepEqual(first.items.slice(0, 3).map(item => item.recommendation?.rank), [1, 2, 3]);
-  assert.equal(second.items.length, 2);
-  assert.equal(new Set([...first.items, ...second.items].map(item => item.id)).size, 12);
-  assert.ok(second.items.every(item => item.recommendation === null));
+function serialize(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+test('initial results request contains only pagination', async () => {
+  const { toListingResultsRequest } =
+    await filtersPromise;
+
+  const request = serialize(
+    toListingResultsRequest(defaultFilters),
+  );
+
+  assert.deepEqual(request, {
+    page: 1,
+    pageSize: 20,
+  });
 });
 
-test('wishes do not change fixture filtering; a city change can return no listings', async () => {
-  const { getListings } = await servicePromise;
-  const [base, withWishes, otherCity] = await Promise.all([
-    getListings(defaultFilters),
-    getListings({ ...defaultFilters, wishes: 'חניה' }),
-    getListings({ ...defaultFilters, city: 'עיר אחרת' }),
-  ]);
-  assert.deepEqual(withWishes.items.map(item => item.id), base.items.map(item => item.id));
-  assert.equal(otherCity.total, 0);
+test('initial recommendations request is empty', async () => {
+  const { toListingRecommendationsRequest } =
+    await filtersPromise;
+
+  const request = serialize(
+    toListingRecommendationsRequest(defaultFilters),
+  );
+
+  assert.deepEqual(request, {});
 });
 
-test('room, price and area filters use exact rooms and inclusive bounds', async () => {
-  const { getListings } = await servicePromise;
-  const [rooms, price, area] = await Promise.all([
-    getListings({ ...defaultFilters, rooms: ['2.5'] }),
-    getListings({ ...defaultFilters, minPrice: '1775000', maxPrice: '1875000' }),
-    getListings({ ...defaultFilters, minArea: '56', maxArea: '58' }),
-  ]);
-  assert.ok(rooms.items.length > 0);
-  assert.ok(rooms.items.every(item => item.rooms === 2.5));
-  assert.deepEqual(price.items.map(item => item.id), ['TEST-002', 'TEST-003', 'TEST-004']);
-  assert.deepEqual(area.items.map(item => item.id), ['TEST-002', 'TEST-003', 'TEST-004']);
+test('city and strategy are trimmed', async () => {
+  const { toListingRecommendationsRequest } =
+    await filtersPromise;
+
+  const request = serialize(
+    toListingRecommendationsRequest({
+      ...defaultFilters,
+      city: '  חולון  ',
+      wishes: '  חניה ומעלית  ',
+    }),
+  );
+
+  assert.deepEqual(request, {
+    city: 'חולון',
+    strategy: 'חניה ומעלית',
+  });
 });
 
-test('filter validation rejects invalid price and area bounds without changing input', async () => {
-  const { validateFilters } = await validationPromise;
-  assert.equal(validateFilters(defaultFilters), '');
+test('property types are unique and sorted', async () => {
+  const { toSearchFilters } = await filtersPromise;
+
+  const propertyTypes = [
+    'פנטהאוז',
+    'דירה',
+    'דירה',
+  ];
+
+  const request = toSearchFilters({
+    ...defaultFilters,
+    propertyTypes,
+  });
+
+  assert.deepEqual(
+    request.propertyTypes,
+    ['דירה', 'פנטהאוז'].sort(),
+  );
+
+  assert.deepEqual(propertyTypes, [
+    'פנטהאוז',
+    'דירה',
+    'דירה',
+  ]);
+});
+
+test('rooms preserve exact values and support 6+', async () => {
+  const { toSearchFilters } = await filtersPromise;
+
+  const request = serialize(
+    toSearchFilters({
+      ...defaultFilters,
+      rooms: ['6+', '3.5', '2', '3.5'],
+    }),
+  );
+
+  assert.deepEqual(request, {
+    rooms: [2, 3.5],
+    roomsAtLeast: 6,
+  });
+});
+
+test('6+ alone does not produce an empty rooms array', async () => {
+  const { toSearchFilters } = await filtersPromise;
+
+  const request = serialize(
+    toSearchFilters({
+      ...defaultFilters,
+      rooms: ['6+'],
+    }),
+  );
+
+  assert.deepEqual(request, {
+    roomsAtLeast: 6,
+  });
+});
+
+test('numeric filters are converted to API numbers', async () => {
+  const { toSearchFilters } = await filtersPromise;
+
+  const request = serialize(
+    toSearchFilters({
+      ...defaultFilters,
+      minPrice: '1500000',
+      maxPrice: '2500000',
+      minArea: '55.5',
+      maxArea: '100',
+    }),
+  );
+
+  assert.deepEqual(request, {
+    minPriceNis: 1500000,
+    maxPriceNis: 2500000,
+    minSizeSqm: 55.5,
+    maxSizeSqm: 100,
+  });
+});
+
+test('wishes do not change the results request', async () => {
+  const { toListingResultsRequest } =
+    await filtersPromise;
+
+  const base = toListingResultsRequest(
+    defaultFilters,
+  );
+
+  const withWishes = toListingResultsRequest({
+    ...defaultFilters,
+    wishes: 'חניה',
+  });
+
+  assert.deepEqual(base, withWishes);
+  assert.equal(Object.hasOwn(withWishes, 'strategy'), false);
+});
+
+test('wishes change the recommendations request', async () => {
+  const { toListingRecommendationsRequest } =
+    await filtersPromise;
+
+  const base = serialize(
+    toListingRecommendationsRequest(defaultFilters),
+  );
+
+  const withWishes = serialize(
+    toListingRecommendationsRequest({
+      ...defaultFilters,
+      wishes: 'חניה',
+    }),
+  );
+
+  assert.notDeepEqual(base, withWishes);
+
+  assert.equal(withWishes.strategy, 'חניה');
+});
+
+test('recommendations do not contain pagination', async () => {
+  const { toListingRecommendationsRequest } =
+    await filtersPromise;
+
+  const request =
+    toListingRecommendationsRequest(defaultFilters);
+
+  assert.equal(Object.hasOwn(request, 'page'), false);
+  assert.equal(Object.hasOwn(request, 'pageSize'), false);
+});
+
+test('results pagination preserves hard filters', async () => {
+  const { toListingResultsRequest } =
+    await filtersPromise;
+
+  const filters = {
+    ...defaultFilters,
+    city: 'חולון',
+    rooms: ['3', '4'],
+  };
+
+  const first = toListingResultsRequest(
+    filters,
+    1,
+    20,
+  );
+
+  const second = toListingResultsRequest(
+    filters,
+    2,
+    20,
+  );
+
+  assert.deepEqual(second, {
+    ...first,
+    page: 2,
+  });
+});
+
+test('equivalent filters produce identical requests', async () => {
+  const { toListingResultsRequest } =
+    await filtersPromise;
+
+  const first = toListingResultsRequest({
+    ...defaultFilters,
+    city: ' חולון ',
+    rooms: ['4', '3', '3'],
+    propertyTypes: ['פנטהאוז', 'דירה'],
+  });
+
+  const second = toListingResultsRequest({
+    ...defaultFilters,
+    city: 'חולון',
+    rooms: ['3', '4'],
+    propertyTypes: ['דירה', 'פנטהאוז'],
+  });
+
+  assert.deepEqual(first, second);
+});
+
+test('empty filters are valid', async () => {
+  const { validateFilters } =
+    await validationPromise;
+
+  assert.equal(
+    validateFilters(defaultFilters),
+    '',
+  );
+});
+
+test('valid price and area ranges are accepted', async () => {
+  const { validateFilters } =
+    await validationPromise;
+
+  assert.equal(
+    validateFilters({
+      ...defaultFilters,
+      minPrice: '1000000',
+      maxPrice: '2500000',
+      minArea: '50',
+      maxArea: '100',
+    }),
+    '',
+  );
+});
+
+test('invalid ranges are rejected without changing input', async () => {
+  const { validateFilters } =
+    await validationPromise;
+
   for (const patch of [
     { minPrice: '2000000', maxPrice: '1000000' },
     { minPrice: '1e' },
@@ -88,9 +323,18 @@ test('filter validation rejects invalid price and area bounds without changing i
     { maxArea: '0' },
     { minArea: '60', maxArea: '50' },
   ]) {
-    const filters = { ...defaultFilters, ...patch };
-    const before = { ...filters };
-    assert.ok(validateFilters(filters), JSON.stringify(patch));
+    const filters = {
+      ...defaultFilters,
+      ...patch,
+    };
+
+    const before = structuredClone(filters);
+
+    assert.ok(
+      validateFilters(filters),
+      JSON.stringify(patch),
+    );
+
     assert.deepEqual(filters, before);
   }
 });

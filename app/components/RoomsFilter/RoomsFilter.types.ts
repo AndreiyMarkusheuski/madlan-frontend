@@ -11,14 +11,9 @@ export type RoomOption =
   | '5.5'
   | '6+';
 
-export interface RoomsFilterValue {
-  rooms: RoomOption[];
-  separate: boolean;
-}
-
 export interface RoomsFilterProps {
-  value?: RoomsFilterValue;
-  onChange?: (value: RoomsFilterValue) => void;
+  value: readonly RoomOption[];
+  onChange: (value: RoomOption[]) => void;
   label?: string;
   placeholder?: string;
   className?: string;

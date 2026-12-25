@@ -1,6 +1,6 @@
 @use '../../styles/mixins' as *;
 
-.rooms-filter {
+.multi-select {
   position: relative;
 
   @include field-label;
@@ -21,7 +21,6 @@
 
     font-weight: 500;
     text-align: start;
-
     cursor: pointer;
 
     &--placeholder {
@@ -32,7 +31,7 @@
     &--open {
       @include focus;
 
-      .rooms-filter__chevron {
+      .multi-select__chevron {
         transform: rotate(180deg);
       }
     }
@@ -64,12 +63,9 @@
 
   &__dropdown {
     position: absolute;
-    top: calc(100% + 6px);
+    inset-block-start: calc(100% + 6px);
     inset-inline-start: 0;
     z-index: 100;
-
-    display: grid;
-    gap: 12px;
 
     box-sizing: border-box;
     width: max(100%, 280px);
@@ -81,26 +77,43 @@
 
     box-shadow: 0 8px 24px rgba(23, 47, 43, 0.12);
 
-    animation: rooms-filter-fade var(--t);
+    animation: multi-select-fade var(--t);
   }
 
-  &__chips {
+  &__options {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
 
-  &__separator {
-    height: 1px;
-    background-color: var(--c-border);
-  }
+  &__option {
+    min-width: 0;
+    min-height: 36px;
+    padding: 8px;
 
-  &__separate {
-    width: 100%;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--c-label);
+
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus;
+    }
+
+    &--active {
+      color: #fff;
+      background: #356348;
+      border-color: #356348;
+    }
   }
 }
 
-@keyframes rooms-filter-fade {
+@keyframes multi-select-fade {
   from {
     opacity: 0;
     transform: translateY(-4px);
@@ -113,7 +126,7 @@
 }
 
 @media (max-width: 600px) {
-  .rooms-filter {
+  .multi-select {
     &__dropdown {
       inset-inline: 0;
       width: 100%;
@@ -122,7 +135,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rooms-filter {
+  .multi-select {
     &__dropdown {
       animation: none;
     }

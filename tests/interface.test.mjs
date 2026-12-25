@@ -1,26 +1,94 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-test('interface provides one list, expandable wishes and reasons, without comparison controls', async () => {
-  const ui = (await Promise.all(['Recommendations/Recommendations', 'Filters/Filters', 'Results/Results'].map(name => readFile(`app/components/${name}.tsx`, 'utf8')))).join(' ');
-  for (const label of ['נתוני הדגמה', 'חיפוש נכסים', 'רצונות נוספים', 'למה ההמלצה?', 'עמודי תוצאות']) assert.ok(ui.includes(label), label);
-  assert.doesNotMatch(ui, /השוואה|תרחיש חיפוש/);
+
+function component(name) {
+  return readFile(
+    `app/components/${name}/${name}.tsx`,
+    'utf8',
+  );
+}
+
+test('page contains independent recommendations and results', async () => {
+  const ui = await component('Recommendations');
+
+  assert.match(ui, /<TopRecommendations/);
+  assert.match(ui, /<Results/);
+
+  assert.match(ui, /useGetListingsQuery/);
+  assert.match(ui, /useGetRecommendationsQuery/);
+
+  assert.match(ui, /toListingResultsRequest/);
+  assert.match(ui, /toListingRecommendationsRequest/);
+
+  assert.match(ui, /נתוני הדגמה בלבד/);
+});
+
+test('recommendations use backend-provided cards', async () => {
+  const ui = await component('TopRecommendations');
+
+  assert.match(ui, /data\?\.recommendations/);
+  assert.match(ui, /variant="recommended"/);
+  assert.match(ui, /<ListingCard/);
+  assert.match(ui, /onRetry/);
+
+  assert.doesNotMatch(
+    ui,
+    /aiAnalysis|advantages|warnings/,
+  );
+});
+
+test('listing cards provide score and expandable details', async () => {
+  const ui = await component('ListingCard');
+
+  assert.match(ui, /<Score listing=\{listing\}/);
+  assert.match(ui, /<MarketComparison/);
   assert.match(ui, /<details/);
-});
 
-test('ordinary listings have compact styling and an expandable details disclosure', async () => {
-  const ui = await readFile('app/components/Results/Results.tsx', 'utf8');
-  assert.match(ui, /results__card--compact/);
   assert.match(ui, /פרטי הנכס/);
+  assert.match(ui, /השוואה לעסקאות/);
+
+  assert.match(ui, /recommendation\.rank/);
+  assert.match(ui, /recommendation\.reason/);
 });
 
+test('market comparison uses actual comparison scope', async () => {
+  const ui = await component('MarketComparison');
 
-test('room controls are disclosed and price input retains invalid text for validation', async () => {
-  const filters = await readFile('app/components/Filters/Filters.tsx', 'utf8');
-  const rooms = await readFile('app/components/RoomsFilter/RoomsFilter.tsx', 'utf8');
-  const input = await readFile('app/components/Input/Input.tsx', 'utf8');
+  assert.match(ui, /getComparisonScope/);
+  assert.match(ui, /getComparisonToleranceLabel/);
+  assert.match(ui, /getComparisonUnavailableLabel/);
+  assert.match(ui, /getComparisonLimitations/);
+});
+
+test('score supports city-level comparisons', async () => {
+  const ui = await component('Score');
+
+  assert.match(ui, /city:/);
+  assert.match(ui, /getComparisonScope/);
+  assert.match(ui, /comparisonScore/);
+  assert.match(ui, /priceScore/);
+  assert.match(ui, /role="tooltip"/);
+});
+
+test('filters provide reusable room and property controls', async () => {
+  const filters = await component('Filters');
+  const rooms = await component('RoomsFilter');
+  const propertyTypes = await component(
+    'PropertyTypesFilter',
+  );
+
   assert.match(filters, /<RoomsFilter/);
-  assert.match(rooms, /<button/);
+  assert.match(filters, /<PropertyTypesFilter/);
+
+  assert.match(rooms, /<MultiSelect/);
+  assert.match(propertyTypes, /<MultiSelect/);
+});
+
+test('numeric inputs preserve text for validation', async () => {
+  const filters = await component('Filters');
+  const input = await component('Input');
+
   assert.doesNotMatch(filters, /type="number"/);
   assert.match(filters, /inputMode="numeric"/);
   assert.match(input, /value=\{value\}/);
