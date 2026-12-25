@@ -1,0 +1,27 @@
+@use '../../styles/mixins' as *;
+
+.input {
+  @include field-label;
+
+  &__field {
+    @include field;
+
+    font-weight: 500;
+
+    &::placeholder {
+      color: currentColor;
+      opacity: 0.45;
+      font-weight: 400;
+    }
+
+    &[inputmode='numeric'] {
+      direction: ltr;
+      text-align: right;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}

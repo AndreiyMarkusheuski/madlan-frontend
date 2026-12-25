@@ -1,0 +1,27 @@
+.recommendations {
+  &__content {
+    width: min(100% - 48px, 1120px);
+    margin: auto;
+    padding: 55px 0 80px;
+
+    @media (max-width: 600px) {
+      width: min(100% - 32px, 1120px);
+      padding: 28px 0 48px;
+    }
+  }
+
+  &__eyebrow {
+    color: #356348;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__notice {
+    margin: 28px 0;
+    padding: 17px 20px;
+    border: 1px solid #d5e6c6;
+    border-radius: 12px;
+    background: #eff8e9;
+    line-height: 1.6;
+  }
+}

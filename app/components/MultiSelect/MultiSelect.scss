@@ -1,0 +1,147 @@
+@use '../../styles/mixins' as *;
+
+.multi-select {
+  position: relative;
+
+  @include field-label;
+
+  width: 100%;
+  min-width: 0;
+
+  font-family: var(--font);
+  text-align: start;
+
+  &__field {
+    @include field;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+
+    &--placeholder {
+      color: var(--c-placeholder);
+      font-weight: 400;
+    }
+
+    &--open {
+      @include focus;
+
+      .multi-select__chevron {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+
+    width: 20px;
+    height: 20px;
+
+    fill: none;
+    stroke: var(--c-label);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    transition: transform var(--t);
+  }
+
+  &__dropdown {
+    position: absolute;
+    inset-block-start: calc(100% + 6px);
+    inset-inline-start: 0;
+    z-index: 100;
+
+    box-sizing: border-box;
+    width: max(100%, 280px);
+    padding: 12px;
+
+    background-color: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-dropdown);
+
+    box-shadow: 0 8px 24px rgba(23, 47, 43, 0.12);
+
+    animation: multi-select-fade var(--t);
+  }
+
+  &__options {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__option {
+    min-width: 0;
+    min-height: 36px;
+    padding: 8px;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--c-label);
+
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus;
+    }
+
+    &--active {
+      color: #fff;
+      background: #356348;
+      border-color: #356348;
+    }
+  }
+}
+
+@keyframes multi-select-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .multi-select {
+    &__dropdown {
+      inset-inline: 0;
+      width: 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .multi-select {
+    &__dropdown {
+      animation: none;
+    }
+
+    &__chevron {
+      transition: none;
+    }
+  }
+}
