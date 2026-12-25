@@ -1,0 +1,130 @@
+@use '../../styles/mixins' as *;
+
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  overflow: visible;
+
+  padding: 28px;
+
+  background: var(--c-bg);
+  border: 1px solid var(--c-panel-border);
+  border-radius: var(--r-panel);
+
+  font-family: var(--font);
+  color: var(--c-text);
+
+  &__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    margin-bottom: 24px;
+  }
+
+  &__step {
+    color: var(--c-primary-2);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__title {
+    margin: 4px 0 0;
+
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  &__subtitle {
+    margin: 8px 0 0;
+
+    color: var(--c-muted);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--gap-grid);
+    align-items: start;
+
+    > * {
+      min-width: 0;
+    }
+  }
+
+  &__wishes {
+    margin-top: 20px;
+  }
+
+  &__summary {
+    display: flex;
+    align-items: center;
+
+    width: fit-content;
+    min-height: var(--h-field);
+    padding-inline: 4px;
+
+    border-radius: var(--r-field);
+
+    color: var(--c-primary-2);
+    font-weight: 700;
+
+    cursor: pointer;
+
+    @include focus;
+  }
+
+  &__hint {
+    margin: 8px 0 0;
+
+    color: var(--c-muted);
+    font-size: 14px;
+  }
+
+  &__error {
+    margin: 16px 0 0;
+
+    color: var(--c-error);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-top: 24px;
+  }
+
+  @media (max-width: 1100px) {
+    &__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 800px) {
+    position: static;
+
+    &__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-height: 800px) {
+    position: static;
+  }
+
+  @media (max-width: 600px) {
+    padding: 20px;
+
+    &__grid {
+      grid-template-columns: 1fr;
+    }
+
+    &__submit {
+      width: 100%;
+    }
+  }
+}

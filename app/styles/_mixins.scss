@@ -1,0 +1,43 @@
+@mixin focus {
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+  
+  @mixin field-label {
+    display: grid;
+    gap: var(--gap-label);
+    min-width: 0;
+    color: var(--c-label);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  
+  @mixin field {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--h-field);
+    padding: 10px 12px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-field);
+    background-color: var(--c-bg);
+    color: var(--c-text);
+    font: inherit;
+    font-size: 16px;
+    transition: border-color var(--t), box-shadow var(--t);
+  
+    &::placeholder {
+      color: var(--c-placeholder);
+    }
+  
+    &:hover {
+      border-color: var(--c-border-hover);
+    }
+  
+    &:focus-visible {
+      outline: none;
+      border-color: var(--c-primary-2);
+      box-shadow: var(--focus-ring);
+    }
+  }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import './globals.css';
+
+import './globals.scss';
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -7,6 +8,12 @@ export const metadata: Metadata = {
   description: 'כלים למציאת נכס שמתאים לאסטרטגיית ההשקעה שלך',
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="he" dir="rtl"><body>{children}</body></html>;
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="he" dir="rtl">
+      <body>{children}</body>
+    </html>
+  );
 }
